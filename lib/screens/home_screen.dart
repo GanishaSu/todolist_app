@@ -209,19 +209,45 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   void deleteTask(List item){
-    setState(() {
-      db.todo.remove(item);
-    });
-    _filterTasks(); // Panggil filter untuk update UI setelah menghapus
-    db.updateDatabase();
+    // Tampilkan dialog konfirmasi
+    showDialog(
+        context: context,
+        builder: (context) {
+          return AlertDialog(
+            backgroundColor: Colors.orange.shade100,
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+            title: const Text("Konfirmasi Hapus"),
+            content: Text("Apakah Anda yakin ingin menghapus tugas '${item[0]}'?"),
+            actions: [
+              // Tombol Batal
+              myButton(
+                text: "Batal",
+                onPressed: () => Navigator.of(context).pop(), // Tutup dialog konfirmasi
+              ),
+              // Tombol Hapus
+              myButton(
+                text: "Hapus",
+                onPressed: () {
+                  Navigator.of(context).pop(); // Tutup dialog konfirmasi
 
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text("Tugas berhasil dihapus."),
-        backgroundColor: Colors.red,
-        duration: Duration(seconds: 2),
-      ),
-    );
+                  // Lakukan penghapusan
+                  if (mounted) {
+                    setState(() {
+                      db.todo.remove(item); // Hapus 'item' dari list utama (db.todo)
+                    });
+                  }
+                  _filterTasks(); // Update list yang tampil
+                  db.updateDatabase(); // Simpan ke Hive
+
+                  // Tampilkan notifikasi
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar( content: Text("Tugas berhasil dihapus."), backgroundColor: Colors.red, duration: Duration(seconds: 2), ),
+                  );
+                },
+              ),
+            ],
+          );
+        }
 
   }
 
